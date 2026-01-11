@@ -1,8 +1,11 @@
+#include <Arduino.h>
 #include "adc.h"
 #include "alarm_logic.h"
 #include "pwm_module.h"
 #include "NDIR_sensor.h"
 #include "thermistor.h"
+#include "Display.h"
+#include "csp.h"
 #include <Adafruit_ADS1X15.h>
 #include <Wire.h>
 
@@ -33,6 +36,8 @@ void setup()
   pwm_NDIR.setDuty(30);   // needs to be decided
   pwm_heater.setDuty(30); // needs to be decided
 
+  // Initialize Display
+  Display::init();
 }
 
 void loop()
@@ -49,7 +54,7 @@ void loop()
   float NDIR_raw_ref_reading = ads1115.readADC_SingleEnded(1);
   NDIR_active_voltage = NDIR_raw_active_reading * 0.1875e-3;
   NDIR_ref_voltage = NDIR_raw_ref_reading * 0.1875e-3;
-  gas_concentration = NDIR_gas_reading(NDIR_active_voltage, NDIR_reference_voltage, cal_cons);
+  gas_concentration = NDIR_gas_reading(NDIR_active_voltage, NDIR_ref_voltage, cal_cons);
 
   // NDIR temp sensor
   float NDIR_temp_voltage = ads1115.readADC_SingleEnded(3);
@@ -80,5 +85,7 @@ void loop()
   //
   // Input parameters: gas digital values, Output: numbers on screen
   //
+  bool alert = (gas_concentration > 200.0f); // Example threshold, adjust as needed or use checkLimitForAlarm return value if possible
+  Display::showReading(gas_concentration, alert);
   /////
 }

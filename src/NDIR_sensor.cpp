@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include <Adafruit_ADS1X15.h>
 
-Adafruit_ADS1115 ads1115;
+extern Adafruit_ADS1115 ads1115;
 
 float NDIR_gas_reading(float active_voltage, float reference_voltage, float cal_cons)
 {
